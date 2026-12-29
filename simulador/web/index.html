@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador cuenta eléctrica</title>
+<meta name="claude:search" content="Simulador de la cuenta eléctrica en Chile para 2027 y 2028. Se ingresan los consumos de 12 boletas, la distribuidora, la comuna y la tarifa, y la página calcula la cuenta como cliente regulado y como cliente libre con gráficos mensuales. Calculadora tarifaria con fórmulas de la normativa de la CNE y precio de contratos pronosticado con aprendizaje automático.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--band:#0b1f4b;--panel:light-dark(#f3f5fa,#0f1b3d);--ink:light-dark(#0b1f4b,#e9edf7);--mute:light-dark(#4a5878,#a6b0c8);--line:light-dark(#d5dbe8,#24325a);--acc:#e0115f;--reg:light-dark(#2f6fd6,#7aa8ff);--lib:#e0115f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--band);color:#fff}
+header h1{font-size:clamp(30px,4.6vw,48px)}
+header p{color:#c9d3ee;max-width:68ch;margin:.6em 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--panel);border-radius:14px;padding:20px;display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.hz{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0 4px;font-size:15px}.hz label{display:inline-flex;gap:6px;align-items:center;font-weight:500;cursor:pointer}.hz span{font-weight:600}
+label.chk{display:block;font-weight:500}label.chk small{display:block;margin-top:2px}.teo{display:block;font-size:15px;font-weight:500;margin-top:6px;opacity:.85}
+small,.note{color:var(--mute);font-weight:400;font-size:13.5px}
+select,input{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.meses{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.meses label{font-weight:500;font-size:13.5px}
+.meses input{min-height:40px;padding:6px 8px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}
+legend{font-family:"Red Hat Display",sans-serif;font-weight:700;font-size:18px;margin-bottom:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 22px}
+.fig{border-top:4px solid var(--reg);padding-top:8px}
+.fig.l{border-color:var(--lib)}
+.fig b{display:block;font-family:"Red Hat Display",sans-serif;font-size:clamp(26px,3vw,34px);line-height:1.1}
+.fig span{color:var(--mute);font-size:14px}
+#veredicto{font-size:clamp(24px,3vw,34px);margin-bottom:6px}
+#veredicto em{font-style:normal;color:var(--acc)}
+#chart{width:100%;height:300px;display:block}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:6px 0 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+h2{font-size:clamp(22px,2.6vw,28px);margin:30px 0 10px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14.5px}
+.bar div{height:22px;border-radius:4px;background:var(--reg)}
+.bar.best div{background:var(--acc)}
+.bar.na{color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+#estado{color:var(--mute)}
+.err{color:var(--acc);font-weight:600}
+footer.band{background:var(--panel);font-size:14px;color:var(--mute)}
+footer a{color:inherit}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>¿Cuánto pagarás de luz en 2027 y 2028?</h1>
+<p>Ingresa los consumos de tus últimas 12 boletas, tu distribuidora, tu comuna y tu tarifa. La página calcula la cuenta mes a mes como cliente regulado y, si tu potencia supera los 300 kW, como cliente libre.</p>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<form id="f" autocomplete="off">
+<fieldset>
+<legend>Datos de tu boleta</legend>
+<label>Distribuidora<select id="empresa"></select></label>
+<label>Comuna<select id="comuna"></select></label>
+<label>Tipo de cliente
+<select id="familia">
+<option value="R">Hogar</option>
+<option value="C1">Comercio u oficina</option>
+<option value="I1">Industria de operación continua</option>
+</select>
+<small>Define cómo se reparte tu consumo en las horas del día (perfiles medidos por el Coordinador).</small></label>
+<label>Tarifa de tu boleta<select id="tarifa">
+<option>BT1a</option><option>BT2</option><option>BT3</option><option>BT4.3</option><option>BT5</option>
+<option>AT2</option><option>AT3</option><option>AT4.3</option><option>AT5</option></select></label>
+<label class="chk"><input type="checkbox" id="otras"> Comparar también con otras tarifas reguladas<small>Puedes cambiar de opción tarifaria dentro de tu nivel de tensión, y la nueva rige por 12 meses (D. 5T/2024, num. 2.2). Las opciones horarias piden un medidor adecuado.</small></label>
+<label>Potencia conectada (kW)<input id="kw" type="number" min="0" step="any" inputmode="decimal" value="5">
+<small>Sobre 300 kW puedes elegir ser cliente libre.</small></label>
+<label class="chk"><input type="checkbox" id="forzar"> Ver como cliente libre aunque no cumpla los 300 kW<small>Ejercicio teórico: la ley no permite cambiarse a libre con 300 kW o menos.</small></label>
+</fieldset>
+<fieldset>
+<legend>Consumo mensual (kWh)</legend>
+<div class="meses" id="meses"></div>
+<div class="row"><button type="button" id="hogar">Hogar tipo</button><button type="button" id="comercio">Comercio de ejemplo</button></div>
+<small id="nota-ej">Precargado: hogar tipo, consumo promedio residencial de la CNE (Fundación Energía para Todos, 2022).</small>
+</fieldset>
+<fieldset id="libre-opts">
+<legend>Si fueras cliente libre</legend>
+<label>Conexión
+<select id="nivel"><option value="AT">Alta tensión de la distribuidora</option><option value="BT">Baja tensión de la distribuidora</option><option value="transmision">Directo a transmisión</option></select></label>
+<label>Tensión en transmisión (kV)<select id="kv"><option>220</option><option>154</option><option>110</option><option>66</option><option>44</option><option>33</option></select></label>
+<label>¿Cuándo te cambias a libre?
+<select id="r"><option value="1">Ahora (pago el cargo MPC hasta 2035)</option><option value="0">Ya era libre antes de agosto de 2022</option></select></label>
+<label>Precio de contrato pronosticado con
+<select id="modelo"><option value="Hibrido">Modelo híbrido (Ridge 3 meses + persistencia)</option><option>Persistencia</option><option>Ridge</option><option>LSTM</option><option>GRU</option><option>CNN</option></select></label>
+</fieldset>
+</form>
+
+<section aria-live="polite">
+<p id="estado">Cargando precios…</p>
+<h2 id="veredicto" hidden></h2>
+<div class="figs" id="figs"></div>
+<div class="hz" role="radiogroup" aria-label="Extensión del gráfico"><span>Ver gráfico:</span><label><input type="radio" name="hz" id="hz1" value="1"> 1 año (2027)</label><label><input type="radio" name="hz" id="hz2" value="2" checked> 2 años (2027–2028)</label></div>
+<svg id="chart" role="img" aria-label="Cuenta mensual regulada y libre"></svg>
+<div class="legend" id="leyenda"></div>
+
+<div id="sec-op" hidden>
+<h2>Tarifas reguladas para tu perfil</h2>
+<p class="note">Cuenta total 2027 con IVA. En rosado, la más barata de tu nivel de tensión. La BT1a es solo para clientes residenciales con 10 kW o menos.</p>
+<div class="bars" id="opciones"></div>
+</div>
+
+<h2>Detalle mensual</h2>
+<div class="scroll"><table id="tabla"><thead></thead><tbody></tbody></table></div>
+</section>
+</div></main>
+
+<footer class="band"><div class="wrap">
+<p>Cálculo según el Decreto 5T/2024 (fórmulas tarifarias), D. 8T/2026 e ITD PNP enero 2027 (precios de nudo), Res. Ex. CNE 719/2026 (transmisión), 662/2026 (servicio público y FET), 556/2025 (peajes de distribución) y leyes 21.472, 21.667 y 21.833 (cargos MPC y NT). Índices futuros: IPoM, Encuesta de Expectativas Económicas y Survey of Professional Forecasters. Precio de contratos libres: Precio Medio de Mercado de la CNE pronosticado con aprendizaje automático. Redes aéreas; desde julio 2027 los precios se proyectan con la regla de cada norma.</p>
+<p>Memoria de título, Ingeniería Civil en Electricidad, Universidad de Santiago de Chile. Es una estimación, no una oferta comercial.</p>
+</div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const NOM = ["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
+const HOGAR = [180.4,172.2,169.7,175.0,178.4,194.8,209.3,203.8,188.1,177.9,172.7,166.0];
+const COMERCIO = [170000,160000,168000,185000,205000,225000,232000,220000,195000,178000,170000,165000];
+const OPC = ["BT2","BT3","BT4.3","BT5","AT2","AT3","AT4.3","AT5"];
+const fmt = n => "$" + Math.round(n).toLocaleString("es-CL");
+const pct = n => (n * 100).toLocaleString("es-CL", {maximumFractionDigits: 1}) + " %";
+let D = null, K = {};
+
+$("meses").innerHTML = NOM.map((m, i) => `<label>${m}<input id="m${i}" type="number" min="0" step="any" inputmode="decimal" value="${HOGAR[i]}"></label>`).join("");
+
+// ---------- perfil horario (igual que perfiles.py) ----------
+function perfil(kwh, fam) {
+  const f = D.meta.formas[fam], fer = new Set(D.meta.feriados), horas = [];
+  for (const y of [2026, 2027, 2028]) {
+    const ini = horas.length, peso = [], sum = new Array(12).fill(0);
+    for (let t = Date.UTC(y, 0, 1); t < Date.UTC(y + 1, 0, 1); t += 3600e3) {
+      const d = new Date(t), h = d.getUTCHours(), m = d.getUTCMonth(), dow = d.getUTCDay();
+      const iso = d.toISOString().slice(0, 10);
+      const b = dow === 0 || dow === 6 || fer.has(iso);
+      const w = (b ? f.wB : 1) * (b ? f.B : f.A)[h];
+      horas.push({y, m, h, b, day: iso}); peso.push(w); sum[m] += w;
+    }
+    peso.forEach((w, i) => { const o = horas[ini + i]; o.kwh = kwh[o.m] * w / sum[o.m]; });
+  }
+  return horas;
+}
+
+// ---------- demandas por mes (igual que tarifas_reguladas.demandas) ----------
+function demandas(hs) {
+  const PH = new Set(D.meta.punta_horas), PM = new Set(D.meta.punta_meses), meses = [], idx = {}, diaria = {};
+  for (const o of hs) {
+    const k = `${o.y}-${String(o.m + 1).padStart(2, "0")}`;
+    if (!(k in idx)) { idx[k] = meses.length; meses.push({mes: k, kwh: 0, dmax: 0, dpunta: NaN, sp: 0, np: 0}); }
+    const r = meses[idx[k]];
+    r.kwh += o.kwh; r.dmax = Math.max(r.dmax, o.kwh);
+    if (!o.b && PH.has(o.h) && PM.has(o.m + 1)) {
+      r.dpunta = isNaN(r.dpunta) ? o.kwh : Math.max(r.dpunta, o.kwh); r.sp += o.kwh; r.np++;
+      diaria[o.day] = Math.max(diaria[o.day] || 0, o.kwh);
+    }
+  }
+  const media = a => a.reduce((s, x) => s + x, 0) / a.length;
+  const top = (a, n) => [...a].sort((x, y) => y - x).slice(0, n);
+  meses.forEach((r, i) => {
+    r.mes_punta = r.np > 0; r.dmedia_punta = r.np ? r.sp / r.np : NaN;
+    const ven = meses.slice(Math.max(0, i - 11), i + 1), vset = new Set(ven.map(v => v.mes));
+    const dd = Object.entries(diaria).filter(([d]) => vset.has(d.slice(0, 7))).map(([, v]) => v);
+    r.top52 = dd.length ? media(top(dd, 52)) : NaN;
+    r.dsum = media(top(ven.map(v => v.dmax), 2));
+    const pv = ven.filter(v => v.mes_punta).map(v => v.dmax);
+    r.dmp12 = pv.length ? media(top(pv, 2)) : 0;
+    const prev = meses.slice(0, i + 1).filter(v => v.mes_punta).map(v => v.dpunta).slice(-6);
+    r.dfact = r.mes_punta ? r.dpunta : (prev.length ? media(top(prev, 2)) : 0);
+    r.contratada = Math.max(...ven.map(v => v.dmax));
+  });
+  return meses;
+}
+
+const csp = (kwh, mi) => {
+  for (const [lim, fet] of D.meta.fet_tramos) if (lim === null || kwh <= lim) return D.meta.csp_base + fet * (mi < 0 ? 1 : D.meta.csp_factor[mi]);
+};
+
+function facturar(d, u, op, prev3) {
+  const n = op.startsWith("BT") ? "bt" : "at";
+  const energia = d.kwh * (n === "bt" ? u.e_bt : u.e_at) + d.kwh * u.ctx;
+  const presente = d.mes_punta ? d.dmedia_punta / d.dmax >= 0.5 : false;
+  if (op.endsWith("2")) return [u.cfe + energia + d.contratada * (presente ? u[n + "_pp"] : u[n + "_ppp"]), null];
+  if (op.endsWith("3")) {
+    const p = presente ? u[n + "_pp"] : u[n + "_ppp"], c = Math.max(Math.max(d.dmax, d.dmp12) * p, 0.4 * prev3);
+    return [u.cfd + energia + c, c];
+  }
+  if (op.endsWith("4.3")) return [u.cfh + energia + d.dfact * u[n + "4_punta"] + d.dsum * u[n + "4_sum"], null];
+  return [u.cfh + energia + d.top52 * u[n + "5_compra"] + d.dfact * u[n + "5_punta"] + d.dsum * u[n + "5_sum"], null];
+}
+
+function calcular() {
+  const emp = $("empresa").value, com = $("comuna").value, fam = $("familia").value;
+  const E = D.empresas[emp], C = E.comunas[com], M = D.meta, iva = 1 + M.iva;
+  if (!C) return;
+  const kwh = NOM.map((_, i) => Math.max(0, parseFloat($("m" + i).value) || 0));
+  if (kwh.some(k => k <= 0)) { $("estado").innerHTML = '<span class="err">Completa los 12 meses con un consumo mayor que cero.</span>'; return; }
+  $("estado").textContent = "";
+  const U = mi => Object.fromEntries(D.claves.map((k, j) => [k, C.m[mi][j]]));
+  const mesIdx = mes => Math.max(0, M.meses.indexOf(mes < "2026-12" ? "2026-12" : mes));
+  const dem = demandas(perfil(kwh, fam));
+  const fut = dem.filter(d => d.mes >= "2027-01");
+
+  // reguladas
+  const reg = {BT1a: {}}; OPC.forEach(o => reg[o] = {});
+  const hist = Object.fromEntries(OPC.map(o => [o, []]));
+  for (const d of dem) {
+    const mi = mesIdx(d.mes), u = U(mi), cs = csp(d.kwh, d.mes >= "2027-01" ? mi : -1);
+    for (const o of OPC) {
+      const [neto, c3] = facturar(d, u, o, Math.max(0, ...hist[o].slice(-11)));
+      if (c3 !== null) hist[o].push(c3);
+      reg[o][d.mes] = neto * iva + d.kwh * cs;
+    }
+    reg.BT1a[d.mes] = u.cargo_fijo + d.kwh * (u.distribucion + u.energia + u.compras_potencia + u.transmision) + d.kwh * cs;
+  }
+  const anual = (s, y) => fut.filter(d => d.mes.startsWith(y)).reduce((a, d) => a + s[d.mes], 0);
+  const tarifa = $("tarifa").value;
+
+  // libre (contrato + cargos + peaje)
+  const nivel = $("nivel").value, r = +$("r").value, kv = $("kv").value, mod = $("modelo").value;
+  const [ppat, peat, ppbt, pebt] = E.perdidas, lib = {}, libDet = {};
+  for (const d of fut) {
+    const mi = M.meses.indexOf(d.mes), u = U(mi), tx = M.tx[M.sem_tx[mi]];
+    const zonal = nivel === "transmision" ? tx.zonal_kv[C.sist][kv] : tx.zonal[C.sist];
+    const contrato = d.kwh * M.pmm[mod][mi] * iva;
+    const cargos = d.kwh * (tx.comunes - tx.dedicado + zonal + csp(d.kwh, mi) + M.nt[mi]) * iva;
+    let peaje = 0;
+    if (nivel !== "transmision") {
+      const bt = nivel === "BT", fe = peat * (bt ? pebt : 1), fp = ppat * (bt ? ppbt : 1), n = bt ? "bt" : "at";
+      peaje = (d.kwh * ((fe - 1) * u.pe_sin_mpc + fe * M.mpc[mi] * r)
+        + d.top52 * E.facp * (bt ? E.fnppb : E.fnppa) * (fp - 1) * u.pp_sin_mpc
+        + u.cfh + d.dfact * u[n + "5_punta"] + d.dsum * u[n + "5_sum"]) * iva;
+    }
+    lib[d.mes] = contrato + cargos + peaje; libDet[d.mes] = {contrato, cargos, peaje};
+  }
+  const kwc = parseFloat($("kw").value) || 0, cumple = kwc > 300;
+  const puedeLibre = cumple || $("forzar").checked;
+  $("forzar").closest("label").hidden = cumple;
+  $("libre-opts").disabled = !puedeLibre;
+  const etqL = cumple ? "Libre" : "Libre (teórico)";
+  $("kv").closest("label").hidden = nivel !== "transmision";
+
+  // la más barata del nivel
+  const nivReg = fam === "R" && tarifa === "BT1a" ? null : (tarifa.startsWith("AT") || (puedeLibre && nivel !== "BT") ? "AT" : "BT");
+  const cand = nivReg ? OPC.filter(o => o.startsWith(nivReg)) : ["BT1a"];
+  const otras = $("otras").checked;
+  $("sec-op").hidden = !otras;
+  const mejor = !otras ? tarifa : cand.reduce((a, o) => anual(reg[o], "2027") < anual(reg[a], "2027") ? o : a, cand[0]);
+  const tuya = reg[tarifa], t27 = anual(tuya, "2027"), t28 = anual(tuya, "2028");
+  const l27 = anual(lib, "2027"), l28 = anual(lib, "2028"), m27 = anual(reg[mejor], "2027");
+
+  // titular y cifras
+  const v = $("veredicto"); v.hidden = false;
+  if (puedeLibre) {
+    const ah = 1 - l27 / m27;
+    const ref = mejor === tarifa ? `tu tarifa ${tarifa}` : `la mejor regulada (${mejor})`;
+    v.innerHTML = (ah > 0 ? `Ser cliente libre te ahorraría <em>${pct(ah)}</em> en 2027 frente a ${ref}` : `Ser cliente libre te costaría <em>${pct(-ah)}</em> más en 2027 que ${ref}`)
+      + (cumple ? "" : `<span class="teo">Ejercicio teórico: con ${kwc.toLocaleString("es-CL")} kW no cumples el mínimo de 300 kW para ser cliente libre.</span>`);
+  } else {
+    v.innerHTML = `Pagarás cerca de <em>${fmt(t27 / 12)}</em> al mes en 2027`;
+  }
+  const kw27 = fut.filter(d => d.mes < "2028").reduce((a, d) => a + d.kwh, 0);
+  const figs = [
+    ["", fmt(t27), `Tu tarifa ${tarifa}, 2027 (${(t27 / kw27).toFixed(0)} $/kWh)`],
+    ["", fmt(t28), `Tu tarifa ${tarifa}, 2028 (${t28 > t27 ? "+" : ""}${pct(t28 / t27 - 1)})`],
+  ];
+  if (mejor !== tarifa) figs.push(["", fmt(m27), `Mejor regulada: ${mejor}, 2027`]);
+  if (puedeLibre) figs.push(["l", fmt(l27), `${cumple ? "Cliente libre" : "Libre teórico"}, 2027 (${(l27 / kw27).toFixed(0)} $/kWh)`]);
+  $("figs").innerHTML = figs.map(([c, n, t]) => `<div class="fig ${c}"><b>${n}</b><span>${t}</span></div>`).join("");
+
+  // barras de opciones
+  const ops = (fam === "R" ? ["BT1a"] : []).concat(OPC);
+  const vals = ops.map(o => [o, anual(reg[o], "2027")]);
+  if (puedeLibre) vals.push([etqL, l27]);
+  const mx = Math.max(...vals.map(x => x[1]));
+  $("opciones").innerHTML = vals.map(([o, x]) => `<div class="bar${o === mejor ? " best" : ""}"><span>${o === tarifa ? o + " (tu tarifa)" : o}</span><div style="width:${(100 * x / mx).toFixed(1)}%${o.startsWith("Libre") ? ";background:var(--lib)" : ""}"></div><span>${fmt(x)}</span></div>`).join("");
+
+  // tabla
+  const cols = ["Mes", "kWh", `Regulado ${tarifa}`].concat(mejor !== tarifa ? [`Regulado ${mejor}`] : []).concat(puedeLibre ? ["Libre: contrato", "Libre: cargos", "Libre: peaje", "Libre total"] : []);
+  $("tabla").tHead.innerHTML = "<tr>" + cols.map(c => `<th>${c}</th>`).join("") + "</tr>";
+  $("tabla").tBodies[0].innerHTML = fut.map(d => {
+    const c = [d.mes, Math.round(d.kwh).toLocaleString("es-CL"), fmt(tuya[d.mes])];
+    if (mejor !== tarifa) c.push(fmt(reg[mejor][d.mes]));
+    if (puedeLibre) { const x = libDet[d.mes]; c.push(fmt(x.contrato), fmt(x.cargos), fmt(x.peaje), fmt(lib[d.mes])); }
+    return "<tr>" + c.map(x => `<td>${x}</td>`).join("") + "</tr>";
+  }).join("");
+
+  K = {fut, series: [[`Regulado ${tarifa}`, tuya, "var(--reg)"]].concat(mejor !== tarifa ? [[`Regulado ${mejor}`, reg[mejor], "#8a9ab8"]] : []).concat(puedeLibre ? [[etqL, lib, "var(--lib)"]] : [])};
+  $("leyenda").innerHTML = K.series.map(([n, , c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("");
+  dibujar();
+}
+
+function dibujar() {
+  const svg = $("chart"); if (!K.fut) return;
+  // extensión elegida: 12 meses (2027) o 24 meses (2027–2028)
+  const F = $("hz1").checked ? K.fut.filter(d => d.mes < "2028") : K.fut;
+  const W = svg.clientWidth, H = svg.clientHeight, pl = 70, pb = 28, pt = 10;
+  const all = K.series.flatMap(([, s]) => F.map(d => s[d.mes]));
+  const mx = Math.max(...all) * 1.08, mn = 0;
+  const x = i => pl + (W - pl - 10) * (i + 0.5) / F.length, y = v => pt + (H - pt - pb) * (1 - (v - mn) / (mx - mn));
+  const ticks = 4, step = mx / ticks;
+  let g = "";
+  for (let k = 0; k <= ticks; k++) {
+    const v = k * step;
+    g += `<line x1="${pl}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--mute)">${v >= 1e6 ? (v / 1e6).toFixed(1) + " MM" : Math.round(v / 1000) + " mil"}</text>`;
+  }
+  F.forEach((d, i) => { if (i % (F.length > 12 ? 3 : 2) === 0) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--mute)">${NOM[+d.mes.slice(5) - 1]} ${d.mes.slice(2, 4)}</text>`; });
+  const bw = Math.max(3, (W - pl - 10) / F.length * 0.62);
+  const [, s0, c0] = K.series[0];
+  F.forEach((d, i) => { g += `<rect x="${x(i) - bw / 2}" y="${y(s0[d.mes])}" width="${bw}" height="${y(0) - y(s0[d.mes])}" fill="${c0}" opacity=".85"><title>${d.mes}: ${fmt(s0[d.mes])}</title></rect>`; });
+  K.series.slice(1).forEach(([n, s, c]) => {
+    g += `<polyline fill="none" stroke="${c}" stroke-width="3" points="${F.map((d, i) => x(i) + "," + y(s[d.mes])).join(" ")}"/>`;
+    F.forEach((d, i) => { g += `<circle cx="${x(i)}" cy="${y(s[d.mes])}" r="3.5" fill="${c}"><title>${n} ${d.mes}: ${fmt(s[d.mes])}</title></circle>`; });
+  });
+  svg.innerHTML = g;
+}
+const ro = new ResizeObserver(dibujar); ro.observe($("chart"));
+document.querySelectorAll('input[name="hz"]').forEach(e => e.addEventListener("change", dibujar));
+
+function llenarComunas() {
+  const emp = $("empresa").value, prev = $("comuna").value;
+  const cs = Object.keys(D.empresas[emp].comunas).sort((a, b) => a.localeCompare(b, "es"));
+  $("comuna").innerHTML = cs.map(c => `<option>${c.replace(/[&<>"']/g, ch => "&#" + ch.charCodeAt(0) + ";")}</option>`).join("");
+  const pref = {ENEL: "Santiago", CHILQUINTA: "Valparaíso", CGE: "Rancagua", SAESA: "Osorno"}[emp];
+  $("comuna").value = cs.includes(prev) ? prev : (cs.includes(pref) ? pref : cs[0]);
+}
+function ejemplo(vals, fam, tar, kw, nota) {
+  vals.forEach((v, i) => $("m" + i).value = v);
+  $("familia").value = fam; $("tarifa").value = tar; $("kw").value = kw; $("nota-ej").textContent = nota;
+  calcular();
+}
+$("hogar").addEventListener("click", () => ejemplo(HOGAR, "R", "BT1a", 5, "Precargado: hogar tipo, consumo promedio residencial de la CNE (Fundación Energía para Todos, 2022)."));
+$("comercio").addEventListener("click", () => { $("empresa").value = "CHILQUINTA"; llenarComunas(); $("comuna").value = "Quillota"; ejemplo(COMERCIO, "C1", "AT5", 450, "Ejemplo ilustrativo: comercio grande en Quillota, unos 200.000 kWh (200 MWh) al mes y 450 kW conectados."); });
+$("f").addEventListener("input", e => {
+  if (e.target.id === "empresa") llenarComunas();
+  // un cliente en baja tensión que prueba el caso teórico queda conectado en BT
+  if (e.target.id === "forzar" && e.target.checked && $("tarifa").value.startsWith("BT")) $("nivel").value = "BT";
+  calcular();
+});
+$("f").addEventListener("submit", e => e.preventDefault());
+
+(async () => {
+  try {
+    const res = await fetch("datos.json");
+    const total = +res.headers.get("Content-Length") || 0, rd = res.body.getReader(), parts = [];
+    let n = 0;
+    for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); n += value.length; $("estado").textContent = `Cargando precios… ${(n / 1024).toFixed(0)} KB${total ? " de " + (total / 1024).toFixed(0) + " KB" : ""}`; }
+    D = JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+    $("empresa").innerHTML = Object.keys(D.empresas).map(e => `<option value="${e}">${{ENEL: "Enel", CGE: "CGE", CHILQUINTA: "Chilquinta", SAESA: "SAESA"}[e] || e}</option>`).join("");
+    $("empresa").value = "ENEL"; llenarComunas(); calcular();
+  } catch (err) { $("estado").innerHTML = '<span class="err">No se pudieron cargar los precios.</span>'; console.error(err); }
+})();
+}
+</script>
+</body>
+</html>

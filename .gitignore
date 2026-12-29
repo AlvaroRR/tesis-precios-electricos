@@ -1,0 +1,23 @@
+# Claves de la API del Coordinador (nunca se suben)
+.env
+
+# Entornos y cachés de Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Base de datos grande: se queda en el PC del autor (se regenera con los scripts)
+datos_demanda/datos/
+modelo_cmg/datos/
+pliegos/datos/
+cargos_tx/
+precios_pnp/excel_cne/*
+!precios_pnp/excel_cne/LEEME.txt
+*.parquet
+*.zip
+*.xlsm
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

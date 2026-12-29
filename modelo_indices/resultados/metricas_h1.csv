@@ -1,0 +1,25 @@
+serie,modelo,horizonte_meses,n_entreno,n_prueba,MAPE_%,RMSE
+diesel,Persistencia,1,203,44,6.508,79.477
+diesel,Ridge,1,203,44,6.584,81.478
+diesel,Red neuronal MLP,1,203,44,6.579,79.407
+fuel_oil_6,Persistencia,1,203,44,5.490,42.635
+fuel_oil_6,Ridge,1,203,44,5.803,39.942
+fuel_oil_6,Red neuronal MLP,1,203,44,5.528,42.655
+carbon,Persistencia,1,203,44,4.353,12.277
+carbon,Ridge,1,203,44,4.289,11.372
+carbon,Red neuronal MLP,1,203,44,4.555,12.772
+henry_hub,Persistencia,1,203,44,17.112,0.924
+henry_hub,Ridge,1,203,44,17.580,0.907
+henry_hub,Red neuronal MLP,1,203,44,17.052,0.922
+brent,Persistencia,1,203,44,6.321,8.183
+brent,Ridge,1,203,44,6.008,7.260
+brent,Red neuronal MLP,1,203,44,6.345,8.186
+cpi,Persistencia,1,143,44,0.319,1.273
+cpi,Ridge,1,143,44,0.179,0.787
+cpi,Red neuronal MLP,1,143,44,0.235,0.960
+ipc,Persistencia,1,47,45,0.420,0.741
+ipc,Ridge,1,47,45,0.352,0.605
+ipc,Red neuronal MLP,1,47,45,0.369,0.619
+dolar,Persistencia,1,179,45,2.244,25.290
+dolar,Ridge,1,179,45,2.152,23.305
+dolar,Red neuronal MLP,1,179,45,2.267,25.326
