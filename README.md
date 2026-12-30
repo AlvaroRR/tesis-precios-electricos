@@ -31,8 +31,8 @@ Cada carpeta tiene su propio `README.md` con los pasos para correrla y la fuente
 Requiere Python 3.10 o superior. En Windows (PowerShell):
 
 ```powershell
-git clone <URL de este repositorio>
-cd <carpeta del repositorio>
+git clone https://github.com/AlvaroRR/tesis-precios-electricos
+cd tesis-precios-electricos
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 py -m pip install -r requirements.txt
